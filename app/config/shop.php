@@ -27,6 +27,24 @@ return [
     // Frankfurter: gratis, tanpa API key (https://frankfurter.dev).
     'rates_url' => env('RATES_URL', 'https://api.frankfurter.dev/v2/rates'),
 
+    // Menit stok "ditahan" untuk pesanan yang belum dibayar (>= masa berlaku sesi pembayaran).
+    'reservation_minutes' => 60,
+    // Pembayaran (ulang) hanya boleh DIMULAI dalam jendela ini, supaya sesi pembayaran (30 mnt)
+    // selalu berakhir sebelum reservasi stok habis.
+    'payment_window_minutes' => 30,
+    // Pesanan pending yang lebih tua dari ini dibatalkan otomatis.
+    'cancel_after_minutes' => 120,
+
+    // PLACEHOLDER: tarif sementara sampai akun DHL Express aktif. Bukan tarif DHL.
+    'shipping' => [
+        'default_item_weight_kg' => 0.5,
+        'zones' => [
+            'indonesia' => ['label' => 'Indonesia', 'countries' => ['ID'], 'rate_idr' => 20000, 'max_kg' => 30],
+            'asean' => ['label' => 'Asia Tenggara', 'countries' => ['SG', 'MY', 'TH', 'PH', 'VN', 'BN', 'KH', 'LA', 'MM', 'TL'], 'rate_idr' => 200000, 'max_kg' => 30],
+            'world' => ['label' => 'Internasional', 'countries' => ['*'], 'rate_idr' => 450000, 'max_kg' => 30],
+        ],
+    ],
+
     'brand' => [
         'name' => 'Roselover',
         'tagline' => '#SilentElegance',

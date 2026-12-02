@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\CatalogController;
+use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\HomeController;
+use App\Http\Controllers\Shop\OrderController;
 use App\Http\Controllers\Shop\PageController;
 use App\Http\Controllers\Shop\PreferenceController;
 use App\Http\Controllers\Shop\ProductController;
@@ -13,6 +16,19 @@ $storefront = function (): void {
     Route::get('/', HomeController::class)->name('home');
     Route::get('katalog', CatalogController::class)->name('catalog');
     Route::get('produk/{slug}', ProductController::class)->name('product');
+
+    Route::get('keranjang', [CartController::class, 'show'])->name('cart');
+    Route::middleware('throttle:60,1')->group(function () {
+        Route::post('keranjang', [CartController::class, 'store'])->name('cart.store');
+        Route::patch('keranjang/{key}', [CartController::class, 'update'])->where('key', '\d+-\d+')->name('cart.update');
+        Route::delete('keranjang/{key}', [CartController::class, 'destroy'])->where('key', '\d+-\d+')->name('cart.destroy');
+    });
+
+    Route::get('checkout', [CheckoutController::class, 'show'])->name('checkout');
+    Route::post('checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
+    Route::get('pesanan/{order}', [OrderController::class, 'show'])->name('order');
+    Route::post('pesanan/{order}/bayar', [OrderController::class, 'pay'])->middleware('throttle:checkout')->name('order.pay');
+
     foreach (PageController::PAGES as $path => $page) {
         Route::get($path, PageController::class)->defaults('page', $page)->name("page.$page");
     }

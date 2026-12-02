@@ -2,6 +2,13 @@
 
 return [
 
+    'xendit' => [
+        'secret_key' => env('XENDIT_SECRET_KEY'),
+        'webhook_token' => env('XENDIT_WEBHOOK_TOKEN'),
+        // URL kembali WAJIB https. Isi URL tunnel saat uji lokal.
+        'return_base' => env('XENDIT_RETURN_BASE', env('APP_URL')),
+    ],
+
     'ca_bundle' => env('CA_BUNDLE'),
 
     /*

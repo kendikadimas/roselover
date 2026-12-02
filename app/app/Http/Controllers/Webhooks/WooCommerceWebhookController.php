@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Webhooks;
 
+use App\Jobs\ProcessWebhook;
 use App\Models\WebhookEvent;
 use App\Services\WooCommerce\Catalog;
 use Illuminate\Http\Request;
@@ -29,6 +30,11 @@ class WooCommerceWebhookController
             return response('duplicate');
         }
 
+        if (str_starts_with($topic, 'order.')) {
+            ProcessWebhook::dispatch($event->id);
+
+            return response('queued');
+        }
         if (str_starts_with($topic, 'product.')) {
             $catalog->flush();
         }

@@ -74,3 +74,19 @@ Verifikasi:
   SKU, ketersediaan per variasi. Produk tak ada → 404. Consumer key/secret tidak ada di HTML.
 - Browser (iframe 360 / 768 / 1280 px) di `/`, `/katalog`, produk, `/en/tentang`: tanpa scroll horizontal,
   tanpa target < 44px, semua gambar punya width/height, tidak ada gambar rusak.
+
+## Fase 4 — Cart, checkout, spike Xendit (2026-12-03)
+
+**Status gerbang: BELUM LOLOS PENUH** — kartu test Xendit belum diuji (tidak ada kunci test).
+Detail, bukti, dan cara menyelesaikan: `docs/SPIKE-CHECKOUT.md`.
+
+Keputusan:
+- Xendit Payment Session `PAYMENT_LINK` + `CARDS`, tagihan IDR.
+- Keranjang hanya menyimpan id & jumlah. Total dihitung satu fungsi (`Checkout::totals`); `expected_total` dari
+  browser hanya untuk mendeteksi perubahan, tidak pernah dipakai sebagai harga.
+- Pesanan WooCommerce selalu IDR; mata uang/jumlah tagihan dan kurs disimpan di mirror dan meta `_charge_*`.
+- Email pelanggan dikirim Laravel (ID/EN); email pelanggan WooCommerce dimatikan agar tidak dobel.
+- Webhook: verifikasi → catat unik + antrekan dalam satu transaksi → job idempoten (`ProcessWebhook`).
+- `ShippingRateProvider` + tarif flat PLACEHOLDER sudah dibuat di sini (dibahas di Fase 6).
+
+Verifikasi: `php artisan test` 60/60; pesanan nyata #22 di WooCommerce (lihat spike). Pesanan uji dibatalkan.

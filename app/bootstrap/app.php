@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['sidebar_state']);
 
         $middleware->alias(['locale' => SetLocale::class]);
+        // Hanya proxy di mesin yang sama (tunnel lokal, nginx/supervisor) yang dipercaya.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
 
         $middleware->web(append: [
             SetLocale::class,

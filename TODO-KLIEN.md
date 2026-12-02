@@ -35,3 +35,6 @@ Semua isian bertanda `ISI DARI KLIEN` di kode menunggu daftar ini.
 
 ## Pajak
 - [ ] Apakah toko memungut PPN? Harga sudah termasuk pajak? Perlakuan untuk ekspor?
+
+## Dibutuhkan segera (memblokir gerbang Fase 4)
+- [ ] Kunci **test** Xendit (secret key + webhook verification token). Langkah: `docs/SPIKE-CHECKOUT.md`.

@@ -168,5 +168,6 @@
     "Please verify your email address by clicking on the link we just emailed to you.": "Verifikasi emailmu lewat tautan yang baru kami kirim.",
     "A new verification link has been sent to the email address you provided during registration.": "Tautan verifikasi baru telah dikirim ke emailmu.",
     "Resend verification email": "Kirim ulang email verifikasi",
-    "Log out": "Keluar"
+    "Log out": "Keluar",
+    "order.expired_pay": "Batas waktu pembayaran sudah lewat. Silakan buat pesanan baru."
 }

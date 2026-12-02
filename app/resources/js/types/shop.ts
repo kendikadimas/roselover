@@ -64,3 +64,42 @@ export type SharedShop = {
     cartCount: number;
     flash: { success: string | null; error: string | null };
 };
+
+export type CartLine = {
+    key: string;
+    name: string;
+    variant: string;
+    slug: string;
+    price: number;
+    quantity: number;
+    max: number;
+    image: string | null;
+};
+
+export type Totals = {
+    subtotalIdr: number;
+    shipping: { zone: string; label: string; costIdr: number; placeholder: boolean };
+    discountIdr: number;
+    totalIdr: number;
+    currency: string;
+    charge: number;
+    points: number;
+};
+
+export type OrderData = {
+    uuid: string;
+    number: string | null;
+    status: string;
+    payable: boolean;
+    date: string;
+    currency: string;
+    total: number;
+    rate: number;
+    subtotalIdr: number;
+    shippingIdr: number;
+    discountIdr: number;
+    totalIdr: number;
+    paymentMethod: string;
+    address: Record<string, string>;
+    items: { name: string; variant: string; quantity: number; price: number }[];
+};

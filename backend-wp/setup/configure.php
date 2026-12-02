@@ -28,6 +28,11 @@ foreach ($options as $name => $value) {
     update_option($name, $value);
 }
 
+// Email pelanggan dikirim Laravel (dua bahasa); matikan duplikatnya di WooCommerce.
+foreach (['customer_on_hold_order', 'customer_processing_order', 'customer_completed_order', 'customer_refunded_order', 'customer_new_account'] as $email) {
+    update_option("woocommerce_{$email}_settings", [...(array) get_option("woocommerce_{$email}_settings", []), 'enabled' => 'no']);
+}
+
 // API key khusus Laravel
 global $wpdb;
 $table = $wpdb->prefix . 'woocommerce_api_keys';

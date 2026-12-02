@@ -1,0 +1,41 @@
+# Setup log
+
+## Fase 0 — Recon (2026-12-03)
+
+Tersedia: PHP 8.4.15, Composer 2.8.6, Node 22.19 / npm 11.6, Git 2.46, Docker 29.9 + Compose 5.7
+(daemon awalnya mati, dinyalakan), cloudflared, ngrok. Tidak ada: `wp`, MariaDB/MySQL di PATH
+(Laragon punya MySQL 8.4, tidak dipakai). Folder proyek kosong.
+
+**Cara menjalankan lokal:** WordPress + MariaDB di Docker Compose; Laravel native di host
+(`php artisan serve`, port 8000). Alasan: versi DB/WordPress sama dengan target produksi dan tidak
+mengubah instalasi Laragon; Laravel di host menghindari lambatnya bind mount Docker di Windows.
+Redis tidak dipakai (cache dan queue database, sesuai server terbatas).
+
+Port: WordPress 8080, Laravel 8000, MariaDB 3307 (semua hanya 127.0.0.1).
+
+Branch kerja: `fondasi`. Volume Docker (`roselover_db_data`, `roselover_wp_data`) berada di penyimpanan
+Docker, di luar folder proyek.
+
+Catatan: saat Docker Desktop dinyalakan, kontainer proyek lain (`smartwcs-astra-*`) ikut hidup karena
+restart policy-nya. Tidak disentuh.
+
+## Fase 1 — WordPress + WooCommerce (2026-12-03)
+
+`bash scripts/setup-wp.sh` (idempoten). Versi dan isi: `backend-wp/README.md`.
+
+Keputusan:
+- Pembatasan login memakai plugin gratis *Limit Login Attempts Reloaded* (aktif dipelihara), bukan kode sendiri.
+- `wpcron` (kontainer) menggantikan cron sistem agar webhook (Action Scheduler) terkirim.
+- Basic Auth tanpa HTTPS dan webhook ke port 8000 hanya diizinkan saat `WP_ENVIRONMENT_TYPE=local`.
+- PHP `memory_limit=512M` (128M habis saat menjalankan konfigurasi via WP-CLI).
+- Foto produk DUMMY dibuat dengan GD, bukan diambil dari internet.
+- Pajak nonaktif → pertanyaan klien.
+
+Verifikasi:
+- `GET /wp-json/wc/v3/products` dengan key → 200, 3 produk (sederhana, variabel 6 variasi, stok 2). Tanpa key → 401.
+- `/`, `/shop/` → 302 ke `http://localhost:8000/`; `/xmlrpc.php` → 403; `/wp-login.php`, `/wp-json/` → 200;
+  `/wp-json/wp/v2/users` anonim → 404.
+- HPOS aktif (`wp wc hpos status`), mata uang IDR.
+- Webhook `product.updated` diterima penerima sementara (`php -S 127.0.0.1:8000`) dengan
+  `X-WC-Webhook-Signature` valid. Ping pembuatan webhook tidak bertanda tangan.
+  Diuji ulang dengan Laravel di Fase 2.

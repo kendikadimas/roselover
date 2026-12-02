@@ -1,0 +1,24 @@
+# secret
+.env
+.env.*
+!.env.example
+
+# backend WordPress: core, uploads, dan plugin pihak ketiga hidup di volume Docker
+/backend-wp/wordpress/
+
+# Laravel
+/app/vendor/
+/app/node_modules/
+/app/public/build/
+/app/public/hot
+/app/public/storage
+/app/storage/*.key
+/app/storage/logs/
+
+# hasil kerja lokal
+/backups/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

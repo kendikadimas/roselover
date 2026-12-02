@@ -39,3 +39,38 @@ Verifikasi:
 - Webhook `product.updated` diterima penerima sementara (`php -S 127.0.0.1:8000`) dengan
   `X-WC-Webhook-Signature` valid. Ping pembuatan webhook tidak bertanda tangan.
   Diuji ulang dengan Laravel di Fase 2.
+
+## Fase 2 — Scaffold Laravel + Inertia React (2026-12-03)
+
+Starter kit resmi `laravel/react-starter-kit` (`dev-main`; rilis tag terakhir di Packagist masih Laravel 12).
+Hasil: Laravel 13, Inertia 3, React 19, TypeScript strict, Tailwind 4, shadcn/ui, Fortify (2FA & passkeys).
+`bash scripts/setup-app.sh` mengisi `app/.env` dan menjalankan migrasi.
+
+Keputusan:
+- **Tanpa SSR**: `config/inertia.php` `ssr.enabled=false`, `inertia({ ssr: false })`, skrip `build:ssr` dihapus.
+- `app/Services/WooCommerce/`: klien HTTP (timeout, retry hanya GET), DTO, `Catalog` ber-cache database.
+  TTL pengaman 600 dtk; webhook `product.*` mengganti versi cache. Yang di-cache array mentah.
+- HTML deskripsi produk disaring `symfony/html-sanitizer` 8.x (menulis sanitizer sendiri berisiko XSS).
+- Mode gelap dan halaman starter yang tidak dipakai dihapus. Design token di `resources/css/app.css`.
+- `CA_BUNDLE`: `php.ini` mesin ini menunjuk `curl.cainfo` ke file proyek lain yang sudah tidak ada.
+  `php.ini` tidak diubah (di luar folder proyek).
+- Shim HTTPS lokal dipersempit ke tahap autentikasi (sebelumnya URL gambar menjadi `https://localhost:8080`).
+
+Verifikasi: `php artisan test` 44/44; webhook asli `product.updated` diterima Laravel, tercatat di
+`webhook_events`, versi cache berganti; request katalog ter-cache tidak memanggil WooCommerce;
+`npm run build` tanpa folder `bootstrap/ssr`.
+
+## Fase 3 — Katalog, produk, SEO (2026-12-03)
+
+Di-commit bersama Fase 2 karena keduanya saling bergantung. Dua bahasa dan kurs sudah ditanam di sini
+(diverifikasi di Fase 7).
+
+Keputusan: filter/urut/paginasi dilakukan di PHP atas katalog ber-cache (cukup untuk ratusan produk).
+Meta, canonical, hreflang, OG/Twitter, JSON-LD dirender di `app.blade.php`. `robots.txt` & `sitemap.xml` dinamis;
+`SEO_INDEXABLE=false` → `noindex` (meta + header) dan `Disallow: /`.
+
+Verifikasi:
+- `curl` (tanpa JS) halaman produk: title, description, canonical, hreflang, og:image, JSON-LD dengan harga,
+  SKU, ketersediaan per variasi. Produk tak ada → 404. Consumer key/secret tidak ada di HTML.
+- Browser (iframe 360 / 768 / 1280 px) di `/`, `/katalog`, produk, `/en/tentang`: tanpa scroll horizontal,
+  tanpa target < 44px, semua gambar punya width/height, tidak ada gambar rusak.

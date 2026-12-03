@@ -4,6 +4,7 @@ namespace App\Services\Shop;
 
 use App\Models\Order;
 use App\Models\User;
+use App\Services\Payments\PaymentManager;
 use App\Services\Shipping\ShippingRateProvider;
 use App\Services\WooCommerce\Dto\Customer;
 use App\Services\WooCommerce\Dto\Order as WooOrder;
@@ -21,19 +22,8 @@ class Checkout
         private readonly ShippingRateProvider $shipping,
         private readonly Currency $currency,
         private readonly WooCommerceClient $woo,
+        private readonly PaymentManager $payments,
     ) {}
-
-    /** Mata uang yang BENAR-BENAR ditagihkan penyedia (lihat docs/PAYMENT-SHIPPING-SETUP.md). */
-    public function chargeCurrency(string $payment): string
-    {
-        if ($payment === 'paypal') {
-            $display = $this->currency->current();
-
-            return in_array($display, (array) config('services.paypal.currencies'), true) ? $display : 'USD';
-        }
-
-        return 'IDR';
-    }
 
     /**
      * Satu-satunya perhitungan total: dipakai untuk tampilan maupun pembuatan pesanan.
@@ -46,7 +36,7 @@ class Checkout
         $weight = array_sum(array_map(fn (CartLine $l) => $l->weight * $l->quantity, $lines));
         $shipping = $this->shipping->quote($country, round($weight, 3));
         $total = $subtotal + $shipping->costIdr;
-        $code = $this->chargeCurrency($payment);
+        $code = $this->payments->get($payment)?->chargeCurrency() ?? 'IDR';
         $rate = $this->currency->rate($code);
 
         return new Totals($subtotal, $shipping, 0, $total, $code, $rate, $this->currency->convert($total, $code, $rate), 0);
@@ -149,7 +139,7 @@ class Checkout
             'currency' => 'IDR',
             'customer_id' => $this->wooCustomerId($order),
             'payment_method' => $order->payment_method,
-            'payment_method_title' => $order->payment_method === 'paypal' ? 'PayPal' : 'Kartu (Xendit)',
+            'payment_method_title' => $this->payments->get($order->payment_method)?->title(),
             'billing' => [...$address, 'email' => $order->email, 'phone' => $a['phone'] ?? ''],
             'shipping' => [...$address, 'phone' => $a['phone'] ?? ''],
             // subtotal/total eksplisit: WooCommerce memakai harga yang sama dengan yang divalidasi.

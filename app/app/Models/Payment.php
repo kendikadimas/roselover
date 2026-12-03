@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property int $id
  * @property int $order_id
- * @property string $provider
+ * @property string $gateway
  * @property string $provider_ref
  * @property string|null $capture_ref
  * @property string $status

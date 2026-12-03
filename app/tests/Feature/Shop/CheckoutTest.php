@@ -87,7 +87,7 @@ class CheckoutTest extends TestCase
         $this->assertSame('178000', $wc['line_items'][0]['total']);
         $this->assertSame('20000', $wc['shipping_lines'][0]['total']);
         $this->assertContains(['key' => '_laravel_order_uuid', 'value' => $order->uuid], $wc['meta_data']);
-        $this->assertDatabaseHas('payments', ['order_id' => $order->id, 'provider' => 'xendit', 'amount' => 198000, 'currency' => 'IDR']);
+        $this->assertDatabaseHas('payments', ['order_id' => $order->id, 'gateway' => 'xendit', 'amount' => 198000, 'currency' => 'IDR']);
         Http::assertSent(fn (Request $r) => $r->url() === 'https://api.xendit.co/sessions'
             && $r['amount'] === 198000 && $r['currency'] === 'IDR' && $r['allowed_payment_channels'] === ['CARDS']);
         $this->assertSame(0, session('cart_count'));

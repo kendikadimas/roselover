@@ -5,8 +5,11 @@ namespace App\Services\Shop;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Notifications\OrderStatusNotification;
+use App\Services\Payments\PaymentEvent;
+use App\Services\Payments\PaymentStatus;
 use App\Services\WooCommerce\WooCommerceClient;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 
 /** Satu pintu untuk perubahan status pesanan: pembayaran, webhook WooCommerce, dan admin. */
@@ -22,6 +25,10 @@ class OrderStatus
     {
         $order = DB::transaction(function () use ($payment, $captureRef): ?Order {
             $order = Order::whereKey($payment->order_id)->lockForUpdate()->firstOrFail();
+            // Pembayaran yang sama dilaporkan lagi (mis. lewat jalur lain): tidak ada yang berubah.
+            if (Payment::whereKey($payment->id)->value('status') === 'paid') {
+                return null;
+            }
             $alreadyPaid = $order->paid_at !== null;
             $payment->update(['status' => 'paid', 'capture_ref' => $captureRef]);
 
@@ -47,6 +54,48 @@ class OrderStatus
         if ($order !== null) {
             $this->notify($order, 'paid');
         }
+    }
+
+    /**
+     * Terapkan kejadian dari penyedia. Hanya pembayaran milik gateway pengirim yang bisa tersentuh.
+     */
+    public function applyPayment(string $gateway, PaymentEvent $event): void
+    {
+        $payment = Payment::where('gateway', $gateway)->where('provider_ref', $event->externalId)->first();
+        if (! $payment) {
+            Log::warning('Kejadian pembayaran untuk id tak dikenal', ['gateway' => $gateway, 'id' => $event->externalId]);
+
+            return;
+        }
+
+        $order = $payment->order;
+        if ($order->payment_method !== $gateway || ($event->orderUuid !== null && $event->orderUuid !== $order->uuid)) {
+            $this->flag($order, 'Kejadian pembayaran tidak cocok dengan pesanan', $payment);
+
+            return;
+        }
+
+        if ($event->status !== PaymentStatus::Paid) {
+            if ($payment->status === 'pending') {
+                $payment->update(['status' => $event->status->value]);
+            }
+
+            return;
+        }
+
+        if ($event->amount === null || abs($event->amount - $payment->amount) > 0.001 || $event->currency !== $payment->currency) {
+            $this->flag($order, 'Jumlah/mata uang pembayaran tidak cocok', $payment);
+
+            return;
+        }
+
+        $this->markPaid($payment, $event->captureRef);
+    }
+
+    private function flag(Order $order, string $reason, Payment $payment): void
+    {
+        Log::error($reason, ['payment' => $payment->id]);
+        $order->update(['needs_attention' => true]);
     }
 
     /** Ubah status atas inisiatif Laravel: tulis ke WooCommerce dulu, lalu mirror. */

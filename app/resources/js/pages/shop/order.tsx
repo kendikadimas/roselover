@@ -2,7 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { useShop } from '@/lib/shop';
 import type { OrderData } from '@/types/shop';
 
-export default function Order({ order }: { order: OrderData; paypalClientId: string | null }) {
+export default function Order({ order, canPay }: { order: OrderData; canPay: boolean }) {
     const { t, url, format } = useShop();
     // Pesanan menyimpan kurs saat dibuat; tampilkan dengan mata uang yang ditagihkan.
     const charged = (idr: number) => format(idr / order.rate, order.currency);
@@ -19,7 +19,7 @@ export default function Order({ order }: { order: OrderData; paypalClientId: str
                 <div className="space-y-2">
                     <p className="text-sm text-muted-foreground">{t('order.waiting')}</p>
                     {!order.payable && <p className="text-sm text-destructive">{t('order.expired_pay')}</p>}
-                    {order.payable && order.paymentMethod === 'xendit' && (
+                    {canPay && (
                         <button type="button" className="btn" onClick={() => router.post(url(`pesanan/${order.uuid}/bayar`))}>
                             {t('order.pay_now')} · {format(order.total, order.currency)}
                         </button>

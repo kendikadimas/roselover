@@ -8,12 +8,12 @@ type Props = {
     notices: string[];
     totals: Totals | null;
     country: string;
-    payment: 'xendit' | 'paypal';
+    payment: string;
     countries: Record<string, string>;
-    configured: { xendit: boolean; paypal: boolean };
+    methods: Record<string, boolean>; // kunci gateway aktif => sudah dikonfigurasi
 };
 
-export default function Checkout({ lines, notices, totals, country, payment, countries, configured }: Props) {
+export default function Checkout({ lines, notices, totals, country, payment, countries, methods }: Props) {
     const { t, url, money, format } = useShop();
     const { auth } = usePage().props;
     const form = useForm({
@@ -79,7 +79,7 @@ export default function Checkout({ lines, notices, totals, country, payment, cou
                             className="field mt-1"
                             autoComplete="country"
                             value={country}
-                            onChange={(e) => requote({ country: e.target.value, payment: e.target.value === 'ID' ? 'xendit' : 'paypal' })}
+                            onChange={(e) => requote({ country: e.target.value, payment: undefined })}
                         >
                             {Object.entries(countries).map(([code, name]) => (
                                 <option key={code} value={code}>
@@ -99,13 +99,17 @@ export default function Checkout({ lines, notices, totals, country, payment, cou
 
                 <fieldset>
                     <legend className="mb-2 font-display text-xl">{t('checkout.payment')}</legend>
-                    {(['xendit', 'paypal'] as const).map((method) => (
-                        <label key={method} className="flex min-h-11 items-center gap-3">
-                            <input type="radio" name="payment" className="size-5" checked={payment === method} onChange={() => requote({ payment: method })} />
-                            {t(`checkout.${method}`)}
-                        </label>
-                    ))}
-                    {!configured[payment] && <p className="text-sm text-destructive">{t('checkout.payment_unavailable')}</p>}
+                    {Object.keys(methods).length > 1 ? (
+                        Object.keys(methods).map((method) => (
+                            <label key={method} className="flex min-h-11 items-center gap-3">
+                                <input type="radio" name="payment" className="size-5" checked={payment === method} onChange={() => requote({ payment: method })} />
+                                {t(`checkout.${method}`)}
+                            </label>
+                        ))
+                    ) : (
+                        <p className="flex min-h-11 items-center">{payment && t(`checkout.${payment}`)}</p>
+                    )}
+                    {!methods[payment] && <p className="text-sm text-destructive">{t('checkout.payment_unavailable')}</p>}
                 </fieldset>
             </div>
 

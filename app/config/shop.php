@@ -1,5 +1,7 @@
 <?php
 
+use App\Services\Payments\XenditGateway;
+
 return [
 
     // Hanya dipakai di server. Jangan pernah dimasukkan ke props Inertia.
@@ -42,6 +44,14 @@ return [
             'indonesia' => ['label' => 'Indonesia', 'countries' => ['ID'], 'rate_idr' => 20000, 'max_kg' => 30],
             'asean' => ['label' => 'Asia Tenggara', 'countries' => ['SG', 'MY', 'TH', 'PH', 'VN', 'BN', 'KH', 'LA', 'MM', 'TL'], 'rate_idr' => 200000, 'max_kg' => 30],
             'world' => ['label' => 'Internasional', 'countries' => ['*'], 'rate_idr' => 450000, 'max_kg' => 30],
+        ],
+    ],
+
+    'payments' => [
+        // Urutan = urutan tampil; yang pertama jadi pilihan awal.
+        'enabled' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('PAYMENTS_ENABLED', 'xendit'))))),
+        'gateways' => [
+            'xendit' => XenditGateway::class,
         ],
     ],
 

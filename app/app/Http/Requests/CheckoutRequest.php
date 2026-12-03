@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\Payments\PaymentManager;
 use App\Support\Countries;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -22,7 +23,7 @@ class CheckoutRequest extends FormRequest
             'state' => ['nullable', 'string', 'max:90'],
             'postcode' => ['required', 'string', 'max:20'],
             'country' => ['required', Rule::in(array_keys(Countries::list('en')))],
-            'payment' => ['required', 'in:xendit,paypal'],
+            'payment' => ['required', Rule::in(array_keys(app(PaymentManager::class)->enabled()))],
             'expected_total' => ['required', 'numeric', 'min:0'],
         ];
     }

@@ -3,14 +3,13 @@
 namespace App\Jobs;
 
 use App\Models\Order;
-use App\Models\Payment;
 use App\Models\WebhookEvent;
+use App\Services\Payments\PaymentEvent;
 use App\Services\Shop\OrderStatus;
 use App\Services\WooCommerce\Dto\Order as WooOrder;
 use App\Services\WooCommerce\WooCommerceClient;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Log;
 
 /**
  * Pekerjaan berat webhook di antrean. Event sudah diverifikasi dan dicatat unik oleh controller;
@@ -37,38 +36,14 @@ class ProcessWebhook implements ShouldQueue
             return;
         }
 
-        match ($event->provider) {
-            'xendit' => $this->xendit($event, $status),
-            'woocommerce' => $this->wooOrder($event, $status, $woo),
-            default => null,
-        };
+        if ($event->provider === 'woocommerce') {
+            $this->wooOrder($event, $status, $woo);
+        } else {
+            // Selain WooCommerce, provider = kunci gateway pembayaran.
+            $status->applyPayment($event->provider, PaymentEvent::fromArray($event->payload));
+        }
 
         $event->update(['processed_at' => now()]);
-    }
-
-    private function xendit(WebhookEvent $event, OrderStatus $status): void
-    {
-        $data = $event->payload['data'] ?? [];
-        $payment = Payment::where('provider', 'xendit')->where('provider_ref', $data['payment_session_id'] ?? '')->first();
-        if (! $payment) {
-            Log::warning('Webhook Xendit untuk sesi tak dikenal', ['event' => $event->event_id]);
-
-            return;
-        }
-
-        if ($event->topic === 'payment_session.expired') {
-            if ($payment->status === 'pending') {
-                $payment->update(['status' => 'expired']);
-            }
-        } elseif ($event->topic === 'payment_session.completed') {
-            if (abs((float) ($data['amount'] ?? 0) - $payment->amount) > 0.001 || ($data['currency'] ?? '') !== $payment->currency) {
-                Log::error('Jumlah/mata uang webhook Xendit tidak cocok', ['payment' => $payment->id]);
-                $payment->order->update(['needs_attention' => true]);
-
-                return;
-            }
-            $status->markPaid($payment, $data['payment_id'] ?? null);
-        }
     }
 
     /** Status diambil ulang dari WooCommerce, sehingga urutan kedatangan webhook tidak berpengaruh. */

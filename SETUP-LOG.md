@@ -16,8 +16,6 @@ Port: WordPress 8080, Laravel 8000, MariaDB 3307 (semua hanya 127.0.0.1).
 Branch kerja: `fondasi`. Volume Docker (`roselover_db_data`, `roselover_wp_data`) berada di penyimpanan
 Docker, di luar folder proyek.
 
-Catatan: saat Docker Desktop dinyalakan, kontainer proyek lain (`smartwcs-astra-*`) ikut hidup karena
-restart policy-nya. Tidak disentuh.
 
 ## Fase 1 — WordPress + WooCommerce (2026-12-03)
 

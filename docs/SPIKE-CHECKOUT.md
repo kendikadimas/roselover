@@ -2,6 +2,9 @@
 
 Tanggal: 2026-12-03.
 
+> Pembaruan setelah spike: klien usaha perorangan, jadi Xendit bukan lagi satu-satunya gateway. Kode kini
+> memakai antarmuka `PaymentGateway` (`PAYMENTS_ENABLED`); lihat `GATEWAY-PERORANGAN.md`.
+
 ## Kesimpulan
 
 **Arsitektur layak dilanjutkan. Gerbang Fase 4 BELUM lolos penuh:** pembayaran kartu test Xendit
@@ -87,4 +90,4 @@ Bila respons `POST /orders` hilang setelah WooCommerce sempat membuat pesanan, m
 
 Lanjutkan arsitektur ini. Fitur fase berikutnya tidak bergantung pada detail Xendit, tetapi **jangan go-live
 sebelum langkah di atas lulus**; bila bentuk payload asli berbeda, perbaikannya terbatas di
-`Services/Payments/Xendit.php` dan `Jobs/ProcessWebhook.php`.
+`Services/Payments/XenditGateway.php`.

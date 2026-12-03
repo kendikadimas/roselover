@@ -88,3 +88,27 @@ Keputusan:
 - `ShippingRateProvider` + tarif flat PLACEHOLDER sudah dibuat di sini (dibahas di Fase 6).
 
 Verifikasi: `php artisan test` 60/60; pesanan nyata #22 di WooCommerce (lihat spike). Pesanan uji dibatalkan.
+
+## Perubahan arah (3 Des 2026)
+
+**Alasan:** klien ternyata usaha perorangan (NIB dan NPWP pribadi, bukan PT/CV). DHL Express mensyaratkan
+badan hukum; Xendit kemungkinan juga (belum dikonfirmasi).
+
+**Keputusan:**
+- FedEx jadi jalur kurir utama; DHL hanya kerangka kosong untuk klien lain.
+- Pembayaran lewat antarmuka `PaymentGateway`; PayPal (sandbox) ditambahkan. Midtrans/DOKU menunggu keputusan.
+- Pengiriman dua tahap: A tanpa API (bisa go-live setelah tarif diisi), B setelah akun FedEx jadi.
+
+**Keputusan teknis saat pengerjaan:**
+- `payments.provider` **diganti** `payments.gateway` lewat migrasi baru (dua kolom searti akan bisa berbeda).
+- Gateway nonaktif ditolak untuk pembayaran baru, tetapi webhooknya tetap diterima bila terverifikasi,
+  supaya pembayaran yang sedang berjalan tidak hilang.
+- PayPal menagih USD; capture hanya selama pesanan `pending` dan reservasi stok (60 menit) masih berlaku.
+- Pembayaran yang sama dilaporkan dua kali (capture lalu webhook) tidak dianggap bayar ganda.
+- Resi diisi → status `completed` (WooCommerce tidak punya status "dikirim").
+- Peran admin hanya diberikan lewat `php artisan admin:grant`.
+- 5 error phpstan dari fase 2-4 diperbaiki dulu supaya bisa jadi gerbang pre-commit.
+
+**Verifikasi:** `php artisan test` 97/97 (sebelumnya 60/60), phpstan 0 error, pint, `npm run build`.
+Migrasi baru sudah dijalankan di MariaDB lokal. **Belum** dicek di browser dan belum diuji terhadap
+PayPal, Xendit, atau FedEx asli.

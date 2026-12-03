@@ -44,7 +44,7 @@ final readonly class Product
         $meta = array_column($d['meta_data'] ?? [], 'value', 'key');
         $attributes = [];
         foreach ($d['attributes'] ?? [] as $attribute) {
-            $attributes[(string) $attribute['name']] = array_map(strval(...), $attribute['options'] ?? []);
+            $attributes[(string) $attribute['name']] = array_values(array_map(strval(...), $attribute['options'] ?? []));
         }
 
         return new self(
@@ -65,10 +65,10 @@ final readonly class Product
             descriptionEn: Html::clean((string) ($meta['_description_en'] ?? '')),
             material: (string) ($meta['_material'] ?? ''),
             care: (string) ($meta['_care'] ?? ''),
-            categories: array_map(fn (array $c) => ['id' => (int) $c['id'], 'name' => (string) $c['name'], 'slug' => (string) $c['slug']], $d['categories'] ?? []),
-            images: array_map(fn (array $i) => ['src' => (string) $i['src'], 'alt' => (string) ($i['alt'] ?? ''), 'srcset' => (string) ($i['srcset'] ?? '')], $d['images'] ?? []),
+            categories: array_values(array_map(fn (array $c) => ['id' => (int) $c['id'], 'name' => (string) $c['name'], 'slug' => (string) $c['slug']], $d['categories'] ?? [])),
+            images: array_values(array_map(fn (array $i) => ['src' => (string) $i['src'], 'alt' => (string) ($i['alt'] ?? ''), 'srcset' => (string) ($i['srcset'] ?? '')], $d['images'] ?? [])),
             attributes: $attributes,
-            variationIds: array_map(intval(...), $d['variations'] ?? []),
+            variationIds: array_values(array_map(intval(...), $d['variations'] ?? [])),
             createdAt: (string) ($d['date_created'] ?? ''),
             totalSales: (int) ($d['total_sales'] ?? 0),
         );

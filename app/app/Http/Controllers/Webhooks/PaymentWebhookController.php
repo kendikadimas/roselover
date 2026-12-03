@@ -3,12 +3,10 @@
 namespace App\Http\Controllers\Webhooks;
 
 use App\Jobs\ProcessWebhook;
-use App\Models\WebhookEvent;
 use App\Services\Payments\InvalidWebhookException;
 use App\Services\Payments\PaymentManager;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 
 class PaymentWebhookController
 {
@@ -24,14 +22,7 @@ class PaymentWebhookController
         }
 
         if ($event !== null) {
-            // Dedupe per gateway + jenis event + id eksternal. Catat dan antrekan dalam satu
-            // transaksi: gagal salah satu = penyedia akan mengirim ulang.
-            DB::transaction(function () use ($gateway, $event) {
-                $record = WebhookEvent::record($gateway, "$event->type:$event->externalId", $event->type, $event->toArray());
-                if ($record) {
-                    ProcessWebhook::dispatch($record->id);
-                }
-            });
+            ProcessWebhook::accept($gateway, $event);
         }
 
         return response('ok');

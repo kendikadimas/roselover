@@ -9,6 +9,13 @@ return [
         'return_base' => env('XENDIT_RETURN_BASE', env('APP_URL')),
     ],
 
+    'paypal' => [
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET'),
+        'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+        'mode' => env('PAYPAL_MODE', 'sandbox'), // 'live' hanya saat go-live
+    ],
+
     'ca_bundle' => env('CA_BUNDLE'),
 
     /*

@@ -10,6 +10,7 @@ use App\Services\WooCommerce\Dto\Order as WooOrder;
 use App\Services\WooCommerce\WooCommerceClient;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Pekerjaan berat webhook di antrean. Event sudah diverifikasi dan dicatat unik oleh controller;
@@ -22,6 +23,20 @@ class ProcessWebhook implements ShouldQueue
     public int $tries = 6;
 
     public function __construct(public readonly int $eventId) {}
+
+    /**
+     * Terima kejadian pembayaran yang sudah terverifikasi. Dedupe per gateway + jenis + id eksternal.
+     * Catat dan antrekan dalam satu transaksi: gagal salah satu = penyedia akan mengirim ulang.
+     */
+    public static function accept(string $gateway, PaymentEvent $event): void
+    {
+        DB::transaction(function () use ($gateway, $event) {
+            $record = WebhookEvent::record($gateway, "$event->type:$event->externalId", $event->type, $event->toArray());
+            if ($record) {
+                self::dispatch($record->id);
+            }
+        });
+    }
 
     /** @return list<int> */
     public function backoff(): array

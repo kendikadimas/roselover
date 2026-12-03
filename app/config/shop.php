@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Payments\PayPalGateway;
 use App\Services\Payments\XenditGateway;
 
 return [
@@ -52,6 +53,7 @@ return [
         'enabled' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('PAYMENTS_ENABLED', 'xendit'))))),
         'gateways' => [
             'xendit' => XenditGateway::class,
+            'paypal' => PayPalGateway::class,
         ],
     ],
 

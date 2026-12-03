@@ -27,6 +27,7 @@ $storefront = function (): void {
     Route::get('checkout', [CheckoutController::class, 'show'])->name('checkout');
     Route::post('checkout', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
     Route::get('pesanan/{order}', [OrderController::class, 'show'])->name('order');
+    Route::get('pesanan/{order}/kembali', [OrderController::class, 'returned'])->middleware('throttle:checkout')->name('order.return');
     Route::post('pesanan/{order}/bayar', [OrderController::class, 'pay'])->middleware('throttle:checkout')->name('order.pay');
 
     foreach (PageController::PAGES as $path => $page) {

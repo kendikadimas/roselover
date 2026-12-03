@@ -52,6 +52,13 @@ class Order extends Model
             && $this->created_at->gt(now()->subMinutes((int) config('shop.payment_window_minutes')));
     }
 
+    /** Dana hanya boleh ditarik selama stoknya masih ditahan untuk pesanan ini. */
+    public function capturable(): bool
+    {
+        return $this->status === 'pending'
+            && $this->created_at->gt(now()->subMinutes((int) config('shop.reservation_minutes')));
+    }
+
     public function getRouteKeyName(): string
     {
         return 'uuid';

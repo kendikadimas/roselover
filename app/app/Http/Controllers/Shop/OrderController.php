@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Shop;
 
+use App\Jobs\ProcessWebhook;
 use App\Models\Order;
+use App\Services\Payments\CapturesPayment;
 use App\Services\Payments\PaymentException;
 use App\Services\Payments\PaymentManager;
+use App\Services\WooCommerce\WooCommerceException;
 use App\Support\Present;
 use App\Support\Seo;
 use Illuminate\Http\RedirectResponse;
@@ -36,5 +39,33 @@ class OrderController
         } catch (PaymentException $e) {
             return back()->with('error', $e->getMessage());
         }
+    }
+
+    /**
+     * Pembeli kembali dari penyedia: tarik dana di server. Parameter URL tidak dipercaya;
+     * yang ditarik hanya pembayaran tersimpan milik pesanan ini.
+     */
+    public function returned(Order $order, PaymentManager $payments): RedirectResponse
+    {
+        $page = ($order->locale === 'en' ? '/en' : '')."/pesanan/$order->uuid";
+        $gateway = $payments->get($order->payment_method);
+        $payment = $order->payments()->where('gateway', $order->payment_method)->where('status', 'pending')->latest('id')->first();
+
+        if (! $gateway instanceof CapturesPayment || $payment === null || ! $order->capturable()) {
+            return redirect($page);
+        }
+
+        try {
+            // Jalur yang sama dengan webhook: idempoten, dan diulang antrean bila WooCommerce gagal.
+            if ($event = $gateway->capture($payment)) {
+                ProcessWebhook::accept($gateway->key(), $event);
+            }
+        } catch (PaymentException $e) {
+            return redirect($page)->with('error', $e->getMessage());
+        } catch (WooCommerceException $e) {
+            report($e); // Hanya terjadi bila antrean "sync"; webhook penyedia menjadi cadangan.
+        }
+
+        return redirect($page);
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Services\Shipping\FlatRateShippingProvider;
 use App\Services\Shipping\ShippingRateProvider;
 use App\Services\Shop\CartService;
 use Carbon\CarbonImmutable;
@@ -24,8 +23,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Ganti ke provider DHL di sini saat akun tersedia.
-        $this->app->bind(ShippingRateProvider::class, FlatRateShippingProvider::class);
+        // Kurir dipilih dari config; nama tak dikenal gagal keras, bukan diam-diam memakai yang lain.
+        $this->app->bind(ShippingRateProvider::class, fn ($app) => $app->make(
+            (string) config('shop.shipping.providers.'.config('shop.shipping.provider')),
+        ));
     }
 
     /**

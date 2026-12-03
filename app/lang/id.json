@@ -78,7 +78,7 @@
     "checkout.postcode": "Kode pos",
     "checkout.country": "Negara",
     "checkout.shipping": "Ongkos kirim",
-    "checkout.shipping_placeholder": "Tarif sementara (PLACEHOLDER), bukan tarif DHL asli.",
+    "checkout.shipping_placeholder": "Tarif sementara (PLACEHOLDER), belum tarif kurir.",
     "checkout.too_heavy": "Berat pesanan melebihi batas pengiriman. Hubungi kami.",
     "checkout.payment": "Pembayaran",
     "checkout.xendit": "Kartu kredit/debit (Xendit)",
@@ -169,5 +169,9 @@
     "A new verification link has been sent to the email address you provided during registration.": "Tautan verifikasi baru telah dikirim ke emailmu.",
     "Resend verification email": "Kirim ulang email verifikasi",
     "Log out": "Keluar",
-    "order.expired_pay": "Batas waktu pembayaran sudah lewat. Silakan buat pesanan baru."
+    "order.expired_pay": "Batas waktu pembayaran sudah lewat. Silakan buat pesanan baru.",
+    "mail.subject_shipped": "Pesanan :number sudah dikirim",
+    "mail.intro_shipped": "Pesananmu sudah kami kirim.",
+    "mail.tracking": "Kurir: :courier, nomor resi: :number",
+    "order.tracking": "Nomor resi"
 }

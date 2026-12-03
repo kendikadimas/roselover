@@ -16,6 +16,7 @@ final readonly class Variation
         public float $weight,
         public array $attributes,
         public ?string $image,
+        public string $dimensions = '',
     ) {}
 
     /** @param  array<string, mixed>  $d */
@@ -37,6 +38,7 @@ final readonly class Variation
             weight: (float) ($d['weight'] ?? 0),
             attributes: $attributes,
             image: isset($d['image']['src']) ? (string) $d['image']['src'] : null,
+            dimensions: Product::dimensionsLabel((array) ($d['dimensions'] ?? [])),
         );
     }
 

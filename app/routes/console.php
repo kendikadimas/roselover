@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Order;
+use App\Models\User;
 use App\Services\Shop\OrderStatus;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -23,3 +24,17 @@ Artisan::command('orders:cancel-expired', function (OrderStatus $status) {
 })->purpose('Batalkan pesanan pending yang kedaluwarsa');
 
 Schedule::command('orders:cancel-expired')->everyFifteenMinutes()->withoutOverlapping();
+
+// Peran admin hanya bisa diberikan dari server; tidak ada jalur lewat web.
+Artisan::command('admin:grant {email}', function (string $email) {
+    $user = User::where('email', $email)->first();
+    if (! $user) {
+        $this->error('Akun tidak ditemukan. Daftar dulu lewat /register.');
+
+        return 1;
+    }
+    $user->forceFill(['role' => 'admin'])->save();
+    $this->info("$email sekarang admin.");
+
+    return 0;
+})->purpose('Jadikan akun terdaftar sebagai admin');

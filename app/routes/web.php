@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ShipmentController;
 use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\CatalogController;
 use App\Http\Controllers\Shop\CheckoutController;
@@ -43,5 +44,11 @@ Route::get('sitemap.xml', [SitemapController::class, 'sitemap']);
 Route::get('robots.txt', [SitemapController::class, 'robots']);
 
 Route::redirect('dashboard', '/')->name('dashboard');
+
+Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->group(function () {
+    Route::redirect('/', '/admin/pengiriman');
+    Route::get('pengiriman', [ShipmentController::class, 'index'])->name('admin.shipments');
+    Route::post('pengiriman/{order}', [ShipmentController::class, 'store'])->name('admin.shipments.store');
+});
 
 require __DIR__.'/settings.php';

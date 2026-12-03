@@ -41,6 +41,7 @@ class Present
             'totalIdr' => $order->total_idr,
             'paymentMethod' => $order->payment_method,
             'address' => $order->address,
+            'tracking' => $order->tracking_number === null ? null : ['courier' => $order->shipping_courier, 'number' => $order->tracking_number],
             'items' => $order->items->map(fn (OrderItem $i) => [
                 'name' => $i->name, 'variant' => $i->variant, 'quantity' => $i->quantity, 'price' => $i->price_idr,
             ])->values(),

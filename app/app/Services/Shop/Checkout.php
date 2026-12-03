@@ -114,6 +114,8 @@ class Checkout
                 'sku' => $l->sku,
                 'quantity' => $l->quantity,
                 'price_idr' => $l->price,
+                'weight_kg' => $l->weight,
+                'dimensions' => $l->dimensions,
             ], $lines));
 
             return $order;

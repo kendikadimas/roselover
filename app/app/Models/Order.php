@@ -31,6 +31,9 @@ use Illuminate\Support\Carbon;
  * @property array<string, string> $address
  * @property string $payment_method
  * @property Carbon|null $paid_at
+ * @property string|null $shipping_courier
+ * @property string|null $tracking_number
+ * @property Carbon|null $pickup_date
  * @property Carbon $created_at
  * @property Collection<int, OrderItem> $items
  */
@@ -44,6 +47,7 @@ class Order extends Model
         'total' => 'float',
         'exchange_rate' => 'float',
         'paid_at' => 'datetime',
+        'pickup_date' => 'date',
     ];
 
     public function payable(): bool

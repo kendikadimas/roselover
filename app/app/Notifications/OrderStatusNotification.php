@@ -33,6 +33,10 @@ class OrderStatusNotification extends Notification implements ShouldQueue
             ->greeting(__('order.thanks'))
             ->line(__("mail.intro_$this->event"));
 
+        if ($this->event === 'shipped') {
+            $mail->line(__('mail.tracking', ['courier' => (string) $this->order->shipping_courier, 'number' => (string) $this->order->tracking_number]));
+        }
+
         foreach ($this->order->items as $item) {
             $mail->line(trim("$item->quantity × $item->name $item->variant"));
         }

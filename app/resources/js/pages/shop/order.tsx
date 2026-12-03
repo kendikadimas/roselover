@@ -2,7 +2,13 @@ import { Head, router } from '@inertiajs/react';
 import { useShop } from '@/lib/shop';
 import type { OrderData } from '@/types/shop';
 
-export default function Order({ order, canPay }: { order: OrderData; canPay: boolean }) {
+export default function Order({
+    order,
+    canPay,
+}: {
+    order: OrderData;
+    canPay: boolean;
+}) {
     const { t, url, format } = useShop();
     // Pesanan menyimpan kurs saat dibuat; tampilkan dengan mata uang yang ditagihkan.
     const charged = (idr: number) => format(idr / order.rate, order.currency);
@@ -10,18 +16,45 @@ export default function Order({ order, canPay }: { order: OrderData; canPay: boo
     return (
         <div className="mx-auto max-w-2xl space-y-5">
             <Head title={t('order.title', { number: order.number ?? '' })} />
-            <h1 className="font-display text-3xl">{t('order.title', { number: order.number ?? '' })}</h1>
-            <p role="status" className="rounded-md bg-secondary p-3 font-medium">
+            <h1 className="font-display text-3xl">
+                {t('order.title', { number: order.number ?? '' })}
+            </h1>
+            <p
+                role="status"
+                className="rounded-md bg-secondary p-3 font-medium"
+            >
                 {t(`order.${order.status}`)}
             </p>
 
+            {order.tracking && (
+                <p className="text-sm">
+                    {t('order.tracking')}: {order.tracking.courier}{' '}
+                    <strong className="break-all">
+                        {order.tracking.number}
+                    </strong>
+                </p>
+            )}
+
             {order.status === 'pending' && (
                 <div className="space-y-2">
-                    <p className="text-sm text-muted-foreground">{t('order.waiting')}</p>
-                    {!order.payable && <p className="text-sm text-destructive">{t('order.expired_pay')}</p>}
+                    <p className="text-sm text-muted-foreground">
+                        {t('order.waiting')}
+                    </p>
+                    {!order.payable && (
+                        <p className="text-sm text-destructive">
+                            {t('order.expired_pay')}
+                        </p>
+                    )}
                     {canPay && (
-                        <button type="button" className="btn" onClick={() => router.post(url(`pesanan/${order.uuid}/bayar`))}>
-                            {t('order.pay_now')} · {format(order.total, order.currency)}
+                        <button
+                            type="button"
+                            className="btn"
+                            onClick={() =>
+                                router.post(url(`pesanan/${order.uuid}/bayar`))
+                            }
+                        >
+                            {t('order.pay_now')} ·{' '}
+                            {format(order.total, order.currency)}
                         </button>
                     )}
                 </div>
@@ -64,7 +97,8 @@ export default function Order({ order, canPay }: { order: OrderData; canPay: boo
                     <br />
                     {order.address.line1} {order.address.line2}
                     <br />
-                    {order.address.city} {order.address.state} {order.address.postcode} {order.address.country}
+                    {order.address.city} {order.address.state}{' '}
+                    {order.address.postcode} {order.address.country}
                 </p>
             </section>
         </div>

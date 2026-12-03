@@ -78,7 +78,7 @@
     "checkout.postcode": "Postal code",
     "checkout.country": "Country",
     "checkout.shipping": "Shipping",
-    "checkout.shipping_placeholder": "Temporary rate (PLACEHOLDER), not a live DHL rate.",
+    "checkout.shipping_placeholder": "Temporary rate (PLACEHOLDER), not a courier rate yet.",
     "checkout.too_heavy": "Your order exceeds the shipping weight limit. Please contact us.",
     "checkout.payment": "Payment",
     "checkout.xendit": "Credit/debit card (Xendit)",
@@ -169,5 +169,9 @@
     "A new verification link has been sent to the email address you provided during registration.": "A new verification link has been sent to the email address you provided during registration.",
     "Resend verification email": "Resend verification email",
     "Log out": "Log out",
-    "order.expired_pay": "The payment window has closed. Please place a new order."
+    "order.expired_pay": "The payment window has closed. Please place a new order.",
+    "mail.subject_shipped": "Order :number has shipped",
+    "mail.intro_shipped": "Your order is on its way.",
+    "mail.tracking": "Courier: :courier, tracking number: :number",
+    "order.tracking": "Tracking number"
 }

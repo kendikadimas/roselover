@@ -18,6 +18,7 @@ final readonly class CartLine
         public int $max,
         public float $weight,
         public ?string $image,
+        public string $dimensions = '',
     ) {}
 
     public function total(): int

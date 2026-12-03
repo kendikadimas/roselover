@@ -151,6 +151,7 @@ class CartService
             max: min($available, self::MAX_QUANTITY),
             weight: ($variation->weight ?? 0) ?: ($product->weight ?: (float) config('shop.shipping.default_item_weight_kg')),
             image: $variation->image ?? ($product->images[0]['src'] ?? null),
+            dimensions: ($variation->dimensions ?? '') ?: $product->dimensions,
         );
     }
 

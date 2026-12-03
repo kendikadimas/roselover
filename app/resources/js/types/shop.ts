@@ -78,7 +78,12 @@ export type CartLine = {
 
 export type Totals = {
     subtotalIdr: number;
-    shipping: { zone: string; label: string; costIdr: number; placeholder: boolean };
+    shipping: {
+        zone: string;
+        label: string;
+        costIdr: number;
+        placeholder: boolean;
+    };
     discountIdr: number;
     totalIdr: number;
     currency: string;
@@ -101,5 +106,6 @@ export type OrderData = {
     totalIdr: number;
     paymentMethod: string;
     address: Record<string, string>;
+    tracking: { courier: string; number: string } | null;
     items: { name: string; variant: string; quantity: number; price: number }[];
 };

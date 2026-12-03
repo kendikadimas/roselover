@@ -7,7 +7,9 @@ use App\Models\Payment;
 use App\Notifications\OrderStatusNotification;
 use App\Services\Payments\PaymentEvent;
 use App\Services\Payments\PaymentStatus;
+use App\Services\WooCommerce\Dto\Order as WooOrder;
 use App\Services\WooCommerce\WooCommerceClient;
+use App\Services\WooCommerce\WooCommerceException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -103,6 +105,53 @@ class OrderStatus
     {
         $this->woo->put("orders/$order->wc_order_id", ['status' => $status]);
         $this->apply($order, $status);
+    }
+
+    /**
+     * Catat resi manual: pesanan selesai di WooCommerce dan mirror, pembeli dikabari.
+     * Data yang sama diulang = tidak ada perubahan. False = status pesanan tidak bisa dikirim.
+     *
+     * @throws WooCommerceException
+     */
+    public function ship(Order $order, string $courier, string $tracking, string $pickupDate): bool
+    {
+        if (! in_array($order->status, ['processing', 'completed'], true)) {
+            return false;
+        }
+        // Mirror bisa tertinggal (mis. dibatalkan di wp-admin): tanya WooCommerce dulu.
+        $this->apply($order, WooOrder::fromArray($this->woo->get("orders/$order->wc_order_id"))->status);
+
+        $ok = true;
+        $changed = DB::transaction(function () use ($order, $courier, $tracking, $pickupDate, &$ok): ?Order {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if (! in_array($order->status, ['processing', 'completed'], true)) {
+                $ok = false;
+
+                return null;
+            }
+            if ($order->status === 'completed' && $order->shipping_courier === $courier
+                && $order->tracking_number === $tracking && $order->pickup_date?->toDateString() === $pickupDate) {
+                return null;
+            }
+
+            $this->woo->put("orders/$order->wc_order_id", [
+                'status' => 'completed',
+                'meta_data' => [
+                    ['key' => '_tracking_courier', 'value' => $courier],
+                    ['key' => '_tracking_number', 'value' => $tracking],
+                    ['key' => '_pickup_date', 'value' => $pickupDate],
+                ],
+            ]);
+            $order->update(['status' => 'completed', 'shipping_courier' => $courier, 'tracking_number' => $tracking, 'pickup_date' => $pickupDate]);
+
+            return $order;
+        });
+
+        if ($changed !== null) {
+            $this->notify($changed, 'shipped');
+        }
+
+        return $ok;
     }
 
     /** Terapkan status dari WooCommerce (atau yang baru saja ditulis admin) ke mirror. */

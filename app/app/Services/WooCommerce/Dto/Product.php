@@ -36,7 +36,20 @@ final readonly class Product
         public array $variationIds,
         public string $createdAt,
         public int $totalSales,
+        public string $dimensions = '',
     ) {}
+
+    /**
+     * "P x L x T cm", kosong bila ada sisi yang belum diisi.
+     *
+     * @param  array<string, mixed>  $d
+     */
+    public static function dimensionsLabel(array $d): string
+    {
+        $sides = array_filter([$d['length'] ?? '', $d['width'] ?? '', $d['height'] ?? ''], fn ($v) => (float) $v > 0);
+
+        return count($sides) === 3 ? implode(' x ', $sides).' cm' : '';
+    }
 
     /** @param  array<string, mixed>  $d */
     public static function fromArray(array $d): self
@@ -71,6 +84,7 @@ final readonly class Product
             variationIds: array_values(array_map(intval(...), $d['variations'] ?? [])),
             createdAt: (string) ($d['date_created'] ?? ''),
             totalSales: (int) ($d['total_sales'] ?? 0),
+            dimensions: self::dimensionsLabel((array) ($d['dimensions'] ?? [])),
         );
     }
 

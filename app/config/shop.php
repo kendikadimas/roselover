@@ -2,6 +2,9 @@
 
 use App\Services\Payments\PayPalGateway;
 use App\Services\Payments\XenditGateway;
+use App\Services\Shipping\DhlShippingProvider;
+use App\Services\Shipping\FedExShippingProvider;
+use App\Services\Shipping\FlatRateShippingProvider;
 
 return [
 
@@ -38,13 +41,22 @@ return [
     // Pesanan pending yang lebih tua dari ini dibatalkan otomatis.
     'cancel_after_minutes' => 120,
 
-    // PLACEHOLDER: tarif sementara sampai akun DHL Express aktif. Bukan tarif DHL.
     'shipping' => [
+        // 'flat' = tabel di bawah + resi manual. 'fedex' dan 'dhl' belum dibangun (docs/PENGIRIMAN.md).
+        'provider' => env('SHIPPING_PROVIDER', 'flat'),
+        'providers' => [
+            'flat' => FlatRateShippingProvider::class,
+            'fedex' => FedExShippingProvider::class,
+            'dhl' => DhlShippingProvider::class,
+        ],
+        // true selama angka BUKAN dari rate card kurir. Ubah ke false setelah tabel diisi.
+        'placeholder' => true,
         'default_item_weight_kg' => 0.5,
+        // 'rates' urut naik menurut max_kg; berat di atas baris terakhir ditolak.
         'zones' => [
-            'indonesia' => ['label' => 'Indonesia', 'countries' => ['ID'], 'rate_idr' => 20000, 'max_kg' => 30],
-            'asean' => ['label' => 'Asia Tenggara', 'countries' => ['SG', 'MY', 'TH', 'PH', 'VN', 'BN', 'KH', 'LA', 'MM', 'TL'], 'rate_idr' => 200000, 'max_kg' => 30],
-            'world' => ['label' => 'Internasional', 'countries' => ['*'], 'rate_idr' => 450000, 'max_kg' => 30],
+            'indonesia' => ['label' => 'Indonesia', 'countries' => ['ID'], 'rates' => [['max_kg' => 1, 'rate_idr' => 20000], ['max_kg' => 5, 'rate_idr' => 60000], ['max_kg' => 30, 'rate_idr' => 300000]]],
+            'asean' => ['label' => 'Asia Tenggara', 'countries' => ['SG', 'MY', 'TH', 'PH', 'VN', 'BN', 'KH', 'LA', 'MM', 'TL'], 'rates' => [['max_kg' => 1, 'rate_idr' => 200000], ['max_kg' => 5, 'rate_idr' => 600000], ['max_kg' => 30, 'rate_idr' => 2500000]]],
+            'world' => ['label' => 'Internasional', 'countries' => ['*'], 'rates' => [['max_kg' => 1, 'rate_idr' => 450000], ['max_kg' => 5, 'rate_idr' => 1400000], ['max_kg' => 30, 'rate_idr' => 6000000]]],
         ],
     ],
 
